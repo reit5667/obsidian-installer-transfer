@@ -1,0 +1,20 @@
+name: Build Obsidian Windows ZIP
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-upload:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download official Obsidian installer
+        run: curl -fL --retry 3 -o Obsidian-1.16.2.exe https://github.com/obsidianmd/obsidian-releases/releases/download/v1.16.2/Obsidian-1.16.2.exe
+      - name: Create ZIP archive
+        run: zip -9 Obsidian-1.16.2-windows.zip Obsidian-1.16.2.exe
+      - name: Upload ZIP to release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release upload v1.16.2-transfer Obsidian-1.16.2-windows.zip --clobber --repo $GITHUB_REPOSITORY
